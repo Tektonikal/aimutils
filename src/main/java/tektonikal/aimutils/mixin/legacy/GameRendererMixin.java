@@ -21,11 +21,15 @@ public class GameRendererMixin {
 
 	@Unique private final SensRandomizer randomizer = new SensRandomizer();
 
+	@ModifyVariable(method = "render", at = @At(value = "STORE", ordinal = 0), ordinal = 1)
+	private float linear(float f) {
+		return LegacyConfig.INSTANCE.linearSens ? (float) Math.cbrt(Minecraft.getInstance().options.mouseSensitivity / 8.0) : f;
+	}
+
 	@ModifyVariable(method = "render", at = @At(value = "STORE", ordinal = 0), ordinal = 2)
 	private float sensitivity(float g) {
 		LegacyConfig config = LegacyConfig.INSTANCE;
-		float mult = config.linearSens ? Minecraft.getInstance().options.mouseSensitivity : g;
-		return mult * (float) randomizer.sample(System.nanoTime(), config.randomizerEnabled, config.randomizerMin, config.randomizerMax, config.randomizerFrequency, config.randomizerInterpolation);
+		return g * (float) randomizer.sample(System.nanoTime(), config.randomizerEnabled, config.randomizerMin, config.randomizerMax, config.randomizerFrequency, config.randomizerInterpolation);
 	}
 
 	@ModifyVariable(method = "render", at = @At(value = "STORE", ordinal = 0), ordinal = 3)
